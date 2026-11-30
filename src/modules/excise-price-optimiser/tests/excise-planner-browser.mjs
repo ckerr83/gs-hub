@@ -1,0 +1,116 @@
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {join} from 'node:path';
+import {pathToFileURL} from 'node:url';
+
+const resolveModule=createRequire(import.meta.url).resolve;
+const playwright=await import(pathToFileURL(resolveModule(process.env.PLAYWRIGHT_MODULE || 'playwright')).href);
+const {chromium}=playwright.default??playwright;
+(async()=>{
+ const {seed}=await import('./fixtures/seed.mjs'),{migrate,addProduct,freezeForecast}=await import('./fixtures/model.mjs');
+ const data=migrate({format:'gs-import-review-v1',shipments:[structuredClone(seed)],active:seed.id});
+ const p=data.catalog.find(p=>p.id==='estampa-1'),missing={...p,id:'missing',name:'No costing context',registeredPrice:null,sourceCost:null,abv:null};
+ p.registeredPrice=1000;p.sellingPrice=700;p.abv=0.145*100;p.discount=0.07*100;data.catalog=[p,missing];
+ const s=data.shipments[0];s.wines=[];s.taxMode='model';s.expenses.forEach(e=>{e.amount=0;e.vat=0;});addProduct(s,p,600,s.pallets[0]);freezeForecast(s);
+ s.wines[0].casePrice+=6; // Give the working context a different cost from its saved forecast.
+ const origin=process.env.PLANNER_TEST_ORIGIN || 'http://127.0.0.1:4183';
+ assert.equal(new URL(origin).hostname,'127.0.0.1','Use an isolated loopback preview');
+ const api='**/api/excise-price-optimiser';
+ const browser=await chromium.launch({executablePath:process.env.CHROME_EXECUTABLE,headless:true});
+ const screenshot=(page,name)=>process.env.PLANNER_TEST_SCREENSHOTS && page.screenshot({path:join(process.env.PLANNER_TEST_SCREENSHOTS,name),fullPage:true});
+ try{
+  const page=await browser.newPage({viewport:{width:1440,height:1050}}),errors=[],writes=[];page.on('pageerror',e=>errors.push(e.message));
+  page.on('request', request=>{if(!['GET','HEAD'].includes(request.method()))writes.push(request.method()+' '+request.url());});
+  await page.route(api,route=>route.fulfill({json:data}));
+  await page.goto(origin);
+  const stored=await page.evaluate(()=>JSON.stringify({local:{...localStorage},session:{...sessionStorage}}));
+  await page.getByRole('link',{name:'Excise Price Planner',exact:true}).click();
+  await page.locator('#planner-wine').waitFor();
+  assert.match(page.url(),/\/excise-price-optimiser$/);
+  await page.locator('#planner-search').fill('Estampa');await page.locator('#planner-wine').selectOption(p.id);
+  assert.equal(await page.locator('#planner-registeredPrice').inputValue(),'1000');assert.equal(await page.locator('#planner-salesPrice').inputValue(),'700');
+  assert.match(await page.locator('.planner-wine').innerText(),new RegExp(p.name));
+  assert.match(await page.locator('.planner-wine').innerText(),/14\.5%/);
+  const registered=page.locator('#planner-registeredPrice'),sales=page.locator('#planner-salesPrice');
+  await registered.fill('');
+  await registered.pressSequentially('820');
+  await registered.press('Tab');
+  assert.equal(await registered.inputValue(),'820');
+  assert.equal(await sales.inputValue(),'700','Intermediate registered-price digits must not replace the sales price');
+  await sales.fill('');
+  await sales.pressSequentially('820');
+  assert.equal(await sales.inputValue(),'820');
+  await sales.press('Enter');
+  assert.equal(await sales.inputValue(),'820');
+  await registered.fill('810');
+  await registered.press('Enter');
+  await sales.fill('');
+  await sales.pressSequentially('820');
+  assert.equal(await sales.inputValue(),'820','The sales input must keep the typed digits until the edit finishes');
+  await sales.press('Enter');
+  assert.equal(await sales.inputValue(),'810','A finished sales price still respects the registered-price cap');
+  await page.getByRole('button',{name:'Reset to Current Prices',exact:true}).click();
+  // Live calculations update the comparison even while its disclosure is collapsed.
+  const metric=name=>page.locator('#planner-comparison tr').filter({has:page.getByRole('rowheader',{name,exact:true,includeHidden:true})}).locator('td').nth(1);
+  const exciseBefore=await metric('Excise Tax / Bottle').textContent(),costBefore=await metric('Landed Cost / Bottle').textContent(),profitBefore=await metric('Gross Profit / Bottle').textContent();
+  await page.locator('#planner-salesPrice').fill('650');
+  assert.equal(await metric('Excise Tax / Bottle').textContent(),exciseBefore);assert.equal(await metric('Landed Cost / Bottle').textContent(),costBefore);assert.notEqual(await metric('Gross Profit / Bottle').textContent(),profitBefore);
+  await page.locator('#planner-registeredPrice').fill('1200');assert.notEqual(await metric('Excise Tax / Bottle').textContent(),exciseBefore);assert.notEqual(await metric('Landed Cost / Bottle').textContent(),costBefore);assert.equal(await page.locator('#planner-salesPrice').inputValue(),'650');
+  await page.locator('#planner-registeredPrice').fill('500');assert.equal(await page.locator('#planner-salesPrice').inputValue(),'500');assert.equal(await page.locator('#planner-range-salesPrice').getAttribute('max'),'500');
+  await sales.fill('999');await sales.blur();assert.equal(await sales.inputValue(),'500');
+  await page.locator('#planner-registeredPrice').fill('300');await page.getByRole('button',{name:'Reset to 50% Markup',exact:true}).click();assert.equal(await page.locator('#planner-salesPrice').inputValue(),'300');assert.match(await page.locator('#planner-recommendation').innerText(),/recommendation exceeds Registered Price/);
+  await page.getByRole('button',{name:'Reset to Current Prices',exact:true}).click();assert.equal(await page.locator('#planner-registeredPrice').inputValue(),'1000');assert.equal(await page.locator('#planner-salesPrice').inputValue(),'700');
+  await page.locator('#planner-registeredPrice').fill('760');await page.locator('#planner-shipment-details > summary').click();await page.locator('#planner-quantity').fill('600');assert.match(await page.locator('#planner-impact').innerText(),/7,200.00/);
+  await page.locator('#planner-quantity').fill('1.5');assert.match(await page.locator('#planner-impact').innerText(),/whole number/);await page.locator('#planner-quantity').fill('600');
+  await page.locator('#planner-registeredPrice').fill('5000.25');assert.ok(Number(await page.locator('#planner-range-registeredPrice').getAttribute('max'))>=5000.25);
+  await page.locator('#planner-range-registeredPrice').focus();await page.keyboard.press('ArrowRight');assert.equal(await page.locator('#planner-registeredPrice').inputValue(),'5000.26');
+  await page.locator('#planner-registeredPrice').fill('');assert.match(await page.locator('#planner-notices').innerText(),/Registered Price is missing/);assert.equal(await page.locator('#planner-salesPrice').isDisabled(),true);
+  await page.getByRole('button',{name:'Reset to Current Prices',exact:true}).click();
+  const maxBefore=await page.locator('#planner-range-registeredPrice').getAttribute('max');
+  // A real pointer drag must keep the range element alive throughout the gesture.
+  const range=page.locator('#planner-range-registeredPrice'),box=await range.boundingBox();
+  await page.mouse.move(box.x+box.width*.15,box.y+box.height/2);await page.mouse.down();await page.mouse.move(box.x+box.width*.8,box.y+box.height/2,{steps:10});await page.mouse.up();
+  assert.ok(Number(await page.locator('#planner-registeredPrice').inputValue())>1000);assert.equal(await range.getAttribute('max'),maxBefore);
+  assert.equal(await sales.inputValue(),'700','Passing through a low slider value must not replace the sales price');
+  await page.getByRole('button',{name:'Reset to Current Prices',exact:true}).click();
+  const bounds=await page.locator('#planner-results').boundingBox();assert.ok(bounds.y+bounds.height<900,'core live results fit on screen');await screenshot(page,'gs-excise-planner-desktop.png');
+  for (const width of [320,390,601,768]) {
+   await page.setViewportSize({width,height:844});
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`No horizontal overflow at ${width}px`);
+   const navFits=await page.getByRole('link',{name:'Excise Price Planner',exact:true}).evaluate(link=>{
+    const text=document.createRange();
+    text.selectNodeContents(link);
+    const label=text.getBoundingClientRect(),nav=link.closest('nav').getBoundingClientRect();
+    return label.top>=nav.top && label.bottom<=nav.bottom;
+   });
+   assert.ok(navFits,`Navigation label fits at ${width}px`);
+  }
+  await page.setViewportSize({width:390,height:844});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await page.locator('#planner-salesPrice').fill('630');assert.equal(await page.locator('#planner-display-salesPrice').innerText(),'฿630.00');
+  await screenshot(page,'gs-excise-planner-mobile.png');
+  const forecastCost=await page.locator('#planner-landed-cost').innerText();
+  await page.locator('#planner-costing-details > summary').click();
+  assert.deepEqual(await page.locator('#planner-costing-details tbody td').allTextContents().then(values=>values.slice(4,6)),['7%','14.5%']);
+  await page.locator('#planner-context').selectOption(s.id);
+  assert.notEqual(await page.locator('#planner-landed-cost').innerText(),forecastCost);
+  await page.locator('#planner-breakdown-details > summary').click();
+  assert.match(await page.locator('#planner-breakdown').innerText(),/Value-based excise/);
+  await page.locator('#planner-comparison-details > summary').click();
+  assert.equal(await page.locator('#planner-comparison table').isVisible(),true);
+  await page.locator('#planner-search').fill('No costing');await page.locator('#planner-wine').selectOption(missing.id);assert.match(await page.locator('#planner-notices').innerText(),/No shipment costing context/);assert.match(await page.locator('.planner-wine').innerText(),/Missing/);
+  await page.locator('#planner-registeredPrice').fill('900');assert.equal(await metric('Landed Cost / Bottle').textContent(),'—');assert.equal(await page.getByRole('button',{name:'Reset to 50% Markup',exact:true}).isDisabled(),true);
+  await page.reload();
+  await page.locator('#planner-wine').waitFor();
+  assert.equal(await page.locator('#planner-wine').inputValue(),'');
+  assert.deepEqual(writes,[]);
+  assert.equal(await page.evaluate(()=>JSON.stringify({local:{...localStorage},session:{...sessionStorage}})),stored);
+  assert.deepEqual(errors,[]);
+  await page.unroute(api);
+  await page.route(api,route=>route.fulfill({status:401,json:{error:'auth'}}));
+  await page.reload();
+  await page.getByRole('alert').filter({hasText:'Sign in to use the Excise Price Planner.'}).waitFor();
+  assert.equal(await page.locator('main').getByRole('link',{name:'Sign in',exact:true}).getAttribute('href'),'/sign-in');
+  assert.equal(await page.locator('#planner-wine').count(),0);
+  console.log('PASS: selection, live tax and profitability, bounds, both resets, 600-bottle impact, invalid inputs, keyboard/pointer sliders, missing context, desktop/mobile and zero database/local workspace mutations.');
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exit(1)});

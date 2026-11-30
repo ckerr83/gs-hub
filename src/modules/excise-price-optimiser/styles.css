@@ -1,0 +1,552 @@
+.excise-planner .heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.excise-planner .heading .eyebrow {
+  margin: 0;
+}
+
+.excise-planner .pill {
+  flex-shrink: 0;
+  padding: 4px 9px;
+  border-radius: 16px;
+  background: #f5e9ee;
+  color: var(--accent);
+  font-size: 11px;
+}
+
+.excise-planner .card {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.excise-planner .field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.excise-planner input:not([type=range]), .excise-planner select {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--foreground);
+}
+
+.excise-planner .bottle-visual {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+}
+
+.excise-planner .bottle-visual img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.excise-planner .bottle-visual.has-photo .bottle {
+  display: none;
+}
+
+.excise-planner .bottle {
+  position: relative;
+  width: 17px;
+  height: 38px;
+  border-radius: 5px 5px 3px 3px;
+  background: var(--accent);
+}
+
+.excise-planner .bottle::before {
+  content: "";
+  position: absolute;
+  top: -7px;
+  left: 5px;
+  width: 7px;
+  height: 10px;
+  border-radius: 2px;
+  background: inherit;
+}
+
+.excise-planner .bottle::after {
+  content: "";
+  position: absolute;
+  inset: 15px 2px auto;
+  height: 13px;
+  background: #f3e8d8;
+}
+
+.excise-planner .empty {
+  padding: 40px 12px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.excise-planner .empty h2, .excise-planner h3 {
+  font-weight: 650;
+  color: var(--foreground);
+}
+
+.excise-planner .help {
+  margin: 10px 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.excise-planner .notice.error {
+  border-radius: 6px;
+  background: #fff0ed;
+  color: #94332f;
+}
+
+.excise-planner .twocol {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.excise-planner .detail {
+  display: flex;
+  justify-content: space-between;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+}
+
+.excise-planner .detail span {
+  color: var(--muted);
+}
+
+.excise-planner .detail strong {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.excise-planner table {
+  width: 100%;
+  font-size: 12px;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+
+.excise-planner th, .excise-planner td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.excise-planner thead {
+  background: var(--background);
+}
+
+.excise-planner .right {
+  text-align: right;
+}
+
+.excise-planner .planner-load-error {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  margin-top: 12px;
+}
+
+.excise-planner .planner-summary strong {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+  .excise-planner .twocol {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.workspace-main.planner-page {
+  padding-top: 18px;
+}
+
+.excise-planner {
+  max-width: 1080px;
+  margin: auto;
+}
+
+.excise-planner .heading {
+  margin-bottom: 14px;
+  align-items: center;
+}
+
+.excise-planner .heading h1 {
+  font-size: 27px;
+  margin: 3px 0;
+}
+
+.excise-planner .heading .eyebrow {
+  font-size: 9px;
+}
+
+.excise-planner .planner-workspace {
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+.excise-planner .planner-selector {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 12px;
+}
+
+.excise-planner .planner-selector .field {
+  gap: 5px;
+  font-size: 11px;
+}
+
+.excise-planner input:not([type=range]),.excise-planner select {
+  padding: 8px 10px;
+  min-width: 0;
+  max-width: 100%;
+  font-size: 12px;
+}
+
+.excise-planner .planner-wine {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0;
+}
+
+.excise-planner .planner-wine .bottle-visual {
+  width: 24px;
+  height: 35px;
+}
+
+.excise-planner .planner-wine .bottle {
+  transform: scale(.7);
+}
+
+.excise-planner .planner-wine strong {
+  font-size: 13px;
+}
+
+.excise-planner .planner-wine small {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+.excise-planner .planner-controls {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.excise-planner .planner-price {
+  padding: 10px 14px;
+  border-left: 4px solid var(--accent);
+  background: #fcf9fa;
+}
+
+.excise-planner .planner-sales {
+  border-top: 1px solid var(--line);
+  border-left-color: #287b76;
+  background: #f7fbfa;
+}
+
+.excise-planner .planner-price-head {
+  display: grid;
+  grid-template-columns: 1fr auto 110px;
+  gap: 14px;
+  align-items: center;
+}
+
+.excise-planner .planner-price-head label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.excise-planner .planner-price-head strong {
+  font-size: 22px;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.excise-planner .planner-sales .planner-price-head strong {
+  color: #246c67;
+}
+
+.excise-planner .planner-price-head input {
+  text-align: right;
+}
+
+.excise-planner .planner-scale {
+  display: grid;
+  grid-template-columns: 24px 1fr 80px;
+  align-items: center;
+  gap: 10px;
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+.excise-planner .planner-scale>span:last-child {
+  text-align: right;
+}
+
+.excise-planner .planner-range {
+  display: block;
+  width: 100%;
+  height: 24px;
+  accent-color: var(--accent);
+  cursor: pointer;
+  box-shadow: none!important;
+  padding: 0!important;
+  margin: 0;
+}
+
+.excise-planner .planner-sales .planner-range {
+  accent-color: #287b76;
+}
+
+.excise-planner .planner-summary {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.excise-planner .planner-summary>div {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px 14px;
+  background: #f5f3ef;
+  min-width: 0;
+}
+
+.excise-planner .planner-summary>div:last-child {
+  background: #edf5f1;
+}
+
+.excise-planner .planner-summary span {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.excise-planner .planner-summary strong {
+  display: block;
+  font-size: 28px;
+  margin: 5px 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.excise-planner .planner-summary small {
+  display: block;
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.excise-planner .planner-positive {
+  color: #197053!important;
+}
+
+.excise-planner .planner-negative {
+  color: #b33c40!important;
+}
+
+.excise-planner .planner-basis, .excise-planner .planner-note {
+  font-size: 10px;
+  color: var(--muted);
+  line-height: 1.45;
+  margin: 8px 0;
+}
+
+.excise-planner .planner-note {
+  color: #825c2d;
+}
+
+.excise-planner .planner-recommend, .excise-planner .planner-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 11px;
+}
+
+.excise-planner .planner-recommend {
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+
+.excise-planner button {
+  font-size: 11px;
+  padding: 7px 10px;
+}
+
+.excise-planner .planner-toolbar {
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.excise-planner .planner-toolbar>span {
+  flex: 1;
+  min-width: 0;
+}
+
+.excise-planner .planner-more {
+  padding: 11px 14px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  margin: 8px 0;
+}
+
+.excise-planner .planner-more>summary {
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.excise-planner .planner-more[open]>summary {
+  margin-bottom: 14px;
+}
+
+.excise-planner .planner-more .detail {
+  gap: 15px;
+  font-size: 12px;
+  padding: 9px 0;
+}
+
+.excise-planner .planner-more .detail strong {
+  flex-shrink: 0;
+}
+
+.excise-planner .planner-more h3 {
+  font-size: 13px;
+}
+
+.excise-planner .planner-more .twocol {
+  gap: 25px;
+}
+
+.excise-planner .planner-quantity {
+  max-width: 300px;
+}
+
+.excise-planner .notice {
+  font-size: 11px;
+  padding: 10px;
+  margin: 8px 0;
+}
+
+.excise-planner .tablewrap {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.excise-planner th[scope=row] {
+  font-weight: 500;
+}
+
+.excise-planner input[aria-invalid=true] {
+  border-color: #b33c40;
+}
+
+@media (max-width: 760px) {
+  .workspace-main.planner-page {
+    padding: 12px;
+  }
+  .excise-planner .heading {
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .excise-planner .heading h1 {
+    font-size: 23px;
+  }
+  .excise-planner .heading .eyebrow {
+    display: none;
+  }
+  .excise-planner .heading .pill {
+    font-size: 9px;
+  }
+  .excise-planner .planner-workspace {
+    padding: 10px;
+  }
+  .excise-planner .planner-selector {
+    grid-template-columns: 1fr 1.5fr;
+    gap: 8px;
+  }
+  .excise-planner .planner-wine {
+    margin: 8px 0;
+  }
+  .excise-planner .planner-wine strong {
+    font-size: 12px;
+  }
+  .excise-planner .planner-wine small {
+    font-size: 10px;
+  }
+  .excise-planner .planner-price {
+    padding: 8px;
+  }
+  .excise-planner .planner-price-head {
+    grid-template-columns: 1fr auto 80px;
+    gap: 8px;
+  }
+  .excise-planner .planner-price-head label {
+    font-size: 12px;
+  }
+  .excise-planner .planner-price-head strong {
+    font-size: 17px;
+  }
+  .excise-planner .planner-price-head input {
+    font-size: 11px!important;
+    padding: 6px!important;
+  }
+  .excise-planner .planner-scale {
+    grid-template-columns: 20px 1fr 65px;
+    gap: 6px;
+  }
+  .excise-planner .planner-summary {
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .excise-planner .planner-summary>div {
+    padding: 9px 7px;
+  }
+  .excise-planner .planner-summary span {
+    font-size: 10px;
+    display: block;
+    min-height: 25px;
+  }
+  .excise-planner .planner-summary strong {
+    font-size: 19px;
+  }
+  .excise-planner .planner-summary small {
+    font-size: 9px;
+  }
+  .excise-planner .planner-recommend, .excise-planner .planner-toolbar {
+    gap: 8px;
+    font-size: 10px;
+  }
+  .excise-planner .planner-toolbar {
+    align-items: flex-start;
+  }
+  .excise-planner button {
+    font-size: 10px;
+    padding: 7px;
+  }
+  .excise-planner .planner-basis, .excise-planner .planner-note {
+    font-size: 10px;
+  }
+  .excise-planner .planner-more {
+    padding: 10px;
+  }
+  .excise-planner .help {
+    font-size: 11px;
+  }
+}

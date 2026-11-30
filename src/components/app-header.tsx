@@ -28,6 +28,8 @@ export function AppHeader() {
             { href: "/", label: t("Dashboard") },
             { href: "/wine-database", label: t("Wine database") },
             { href: "/shipments", label: t("Shipments") },
+            { href: "/excise-price-optimiser", label: t("Excise Price Planner") },
+            { href: "/cost-structure", label: t("Cost Structure") },
           ].map(({ href, label }) => (
             <Link
               key={href}
