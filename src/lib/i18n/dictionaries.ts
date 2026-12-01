@@ -20,53 +20,62 @@ export const thai = {
   "Excise Price Planner": "วางแผนราคาสรรพสามิต",
   "Cost Structure": "โครงสร้างต้นทุน",
   "Sign in to use the Excise Price Planner.": "เข้าสู่ระบบเพื่อใช้เครื่องมือวางแผนราคาสรรพสามิต",
-  "Error code": "รหัสข้อผิดพลาด",
-  "This address cannot sign in yet. Ask an administrator to check its invitation and email sign-in settings.":
-    "อีเมลนี้ยังเข้าสู่ระบบไม่ได้ โปรดให้ผู้ดูแลตรวจสอบคำเชิญและการตั้งค่าเข้าสู่ระบบด้วยอีเมล",
-  "Supabase cannot send email to this address with its current email service. An administrator must configure SMTP.":
-    "บริการอีเมลปัจจุบันของ Supabase ส่งไปยังอีเมลนี้ไม่ได้ ผู้ดูแลต้องตั้งค่า SMTP",
   "Email sign-in is disabled in Supabase. Ask an administrator to enable it.":
     "Supabase ปิดการเข้าสู่ระบบด้วยอีเมลอยู่ โปรดให้ผู้ดูแลเปิดใช้งาน",
-  "This account is blocked. Contact your administrator.":
-    "บัญชีนี้ถูกระงับ โปรดติดต่อผู้ดูแล",
-  "The sign-in service could not send the email. Ask an administrator to check Supabase Auth logs.":
-    "บริการเข้าสู่ระบบส่งอีเมลไม่ได้ โปรดให้ผู้ดูแลตรวจสอบบันทึก Supabase Auth",
   "Sign in": "เข้าสู่ระบบ",
+  Account: "บัญชี",
+  "Account security": "ความปลอดภัยของบัญชี",
+  Password: "รหัสผ่าน",
+  "New password": "รหัสผ่านใหม่",
+  "Confirm new password": "ยืนยันรหัสผ่านใหม่",
+  "Save password": "บันทึกรหัสผ่าน",
+  "Password saved.": "บันทึกรหัสผ่านแล้ว",
+  "The passwords do not match.": "รหัสผ่านไม่ตรงกัน",
+  "The email or password is incorrect.": "อีเมลหรือรหัสผ่านไม่ถูกต้อง",
+  "The new password doesn’t meet the requirements. Try a longer, stronger password.":
+    "รหัสผ่านใหม่ไม่ตรงตามข้อกำหนด โปรดลองใช้รหัสผ่านที่ยาวและรัดกุมขึ้น",
+  "Choose a password that differs from your current password.": "โปรดเลือกรหัสผ่านที่ต่างจากรหัสผ่านปัจจุบัน",
+  "Sign in again or request a password reset before changing your password.":
+    "โปรดเข้าสู่ระบบอีกครั้งหรือขอรีเซ็ตรหัสผ่านก่อนเปลี่ยนรหัสผ่าน",
+  "The password could not be saved. Try again.": "ไม่สามารถบันทึกรหัสผ่านได้ โปรดลองอีกครั้ง",
+  "Sign in with a passkey": "เข้าสู่ระบบด้วยพาสคีย์",
+  Passkeys: "พาสคีย์",
+  "Add a passkey": "เพิ่มพาสคีย์",
+  "Use your device or password manager to sign in with a passkey.":
+    "ใช้อุปกรณ์หรือตัวจัดการรหัสผ่านเพื่อเข้าสู่ระบบด้วยพาสคีย์",
+  "Passkey added. You can use it the next time you sign in.": "เพิ่มพาสคีย์แล้ว คุณสามารถใช้เข้าสู่ระบบครั้งถัดไปได้",
+  "Passkeys aren’t supported in this browser or at this address.": "เบราว์เซอร์หรือที่อยู่นี้ไม่รองรับพาสคีย์",
+  "Passkeys aren’t enabled for GS Hub yet.": "GS Hub ยังไม่ได้เปิดใช้งานพาสคีย์",
+  "The passkey request could not be completed. Try again or use your password.":
+    "ไม่สามารถดำเนินการด้วยพาสคีย์ได้ โปรดลองอีกครั้งหรือใช้รหัสผ่าน",
+  "Forgot password?": "ลืมรหัสผ่าน?",
+  "Reset password": "รีเซ็ตรหัสผ่าน",
+  "Send reset link": "ส่งลิงก์รีเซ็ตรหัสผ่าน",
+  "Back to sign in": "กลับไปเข้าสู่ระบบ",
+  "Back to wine database": "กลับไปยังฐานข้อมูลไวน์",
+  "If the address has an account, you’ll receive a password reset link.":
+    "หากอีเมลนี้มีบัญชี คุณจะได้รับลิงก์รีเซ็ตรหัสผ่าน",
+  "The password reset email could not be requested. Try again or contact your administrator.":
+    "ไม่สามารถขออีเมลรีเซ็ตรหัสผ่านได้ โปรดลองอีกครั้งหรือติดต่อผู้ดูแลระบบ",
+  "Confirm account access": "ยืนยันการเข้าถึงบัญชี",
+  "Continue to reset your password.": "ดำเนินการต่อเพื่อรีเซ็ตรหัสผ่าน",
+  "Continue to set up your account.": "ดำเนินการต่อเพื่อตั้งค่าบัญชี",
+  "This link is invalid or expired. Request a password reset or contact your administrator.":
+    "ลิงก์นี้ไม่ถูกต้องหรือหมดอายุ โปรดขอรีเซ็ตรหัสผ่านหรือติดต่อผู้ดูแลระบบ",
   "Sign out": "ออกจากระบบ",
   "Signing out…": "กำลังออกจากระบบ…",
   "Sign in to GS Hub": "เข้าสู่ระบบ GS Hub",
-  "Use your invited team email address. Public sign-up is not available.":
-    "ใช้อีเมลทีมที่ได้รับเชิญ ไม่มีการสมัครบัญชีสาธารณะ",
   "Email address": "ที่อยู่อีเมล",
   "Enter a valid email address.": "กรุณาระบุอีเมลที่ถูกต้อง",
-  "Send sign-in link": "ส่งลิงก์เข้าสู่ระบบ",
-  "Send another link": "ส่งลิงก์อีกครั้ง",
-  "Requesting link…": "กำลังขอลิงก์…",
-  "Check your email": "ตรวจสอบอีเมลของคุณ",
-  "If this address has been invited, a sign-in link will arrive shortly.":
-    "หากอีเมลนี้ได้รับเชิญ คุณจะได้รับลิงก์เข้าสู่ระบบในไม่ช้า",
-  "Open the link in the same browser where you requested it.":
-    "เปิดลิงก์ในเบราว์เซอร์เดียวกับที่ใช้ขอลิงก์",
-  "Wait a minute before requesting another link.": "รอหนึ่งนาทีก่อนขอลิงก์อีกครั้ง",
-  "Need an invitation? Contact your GS Hub administrator.":
-    "หากต้องการคำเชิญ โปรดติดต่อผู้ดูแล GS Hub",
-  "We could not request a sign-in link. Check your invitation or contact your administrator.":
-    "ไม่สามารถขอลิงก์เข้าสู่ระบบได้ โปรดตรวจสอบคำเชิญหรือติดต่อผู้ดูแล",
   "Too many requests. Wait a minute before trying again.":
     "มีคำขอมากเกินไป รอหนึ่งนาทีก่อนลองอีกครั้ง",
-  "This sign-in link is invalid or expired. Request a new link and open it in the same browser.":
-    "ลิงก์เข้าสู่ระบบไม่ถูกต้องหรือหมดอายุ โปรดขอลิงก์ใหม่และเปิดในเบราว์เซอร์เดิม",
   "This account does not have team access. Contact your administrator or sign out to use another account.":
     "บัญชีนี้ไม่มีสิทธิ์เข้าถึงทีม โปรดติดต่อผู้ดูแลหรือออกจากระบบเพื่อใช้บัญชีอื่น",
   "Sign-in is unavailable. Please try again or contact your administrator.":
     "ไม่สามารถเข้าสู่ระบบได้ โปรดลองอีกครั้งหรือติดต่อผู้ดูแล",
   "Sign-out could not be confirmed. Please try again.":
     "ไม่สามารถยืนยันการออกจากระบบได้ โปรดลองอีกครั้ง",
-  "Confirm sign-in": "ยืนยันการเข้าสู่ระบบ",
-  "Continue to sign in with your email invitation or sign-in link.":
-    "ดำเนินการต่อเพื่อเข้าสู่ระบบด้วยคำเชิญทางอีเมลหรือลิงก์เข้าสู่ระบบ",
   "Continue sign-in": "เข้าสู่ระบบต่อ",
-  "Request a new sign-in link": "ขอลิงก์เข้าสู่ระบบใหม่",
   "Sign in to view the wine database.": "เข้าสู่ระบบเพื่อดูฐานข้อมูลไวน์",
   SKU: "SKU",
   "Scroll horizontally for more columns": "เลื่อนแนวนอนเพื่อดูคอลัมน์เพิ่มเติม",

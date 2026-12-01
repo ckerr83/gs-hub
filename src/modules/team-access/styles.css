@@ -26,6 +26,12 @@
   font-size: 14px;
   font-weight: 550;
 }
+.access-form {
+  margin-top: 1.25rem;
+}
+.access-field + .access-field {
+  margin-top: .85rem;
+}
 .access-field input {
   width: 100%;
   min-width: 0;
@@ -40,6 +46,30 @@
   margin-top: 20px;
   width: 100%;
   font-size: 14px;
+}
+.access-passkey {
+  width: 100%;
+  margin-top: .65rem;
+  font-size: 14px;
+}
+.access-text-link {
+  display: inline-block;
+  margin-top: 1rem;
+  color: var(--accent);
+  font-size: 14px;
+  text-decoration: underline;
+}
+.access-passkey-section {
+  margin-top: 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+.access-passkey-section h2 {
+  margin: 0;
+  font-size: 16px;
+}
+.access-passkey-section .access-help {
+  margin-top: .3rem;
 }
 .access-help {
   margin: 20px 0 0;
@@ -75,10 +105,4 @@
   .access-card h1 {
     font-size: 25px;
   }
-}
-.access-diagnostic {
-  display: block;
-  margin-top: 8px;
-  font-size: 12px;
-  overflow-wrap: anywhere;
 }
