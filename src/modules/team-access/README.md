@@ -1,127 +1,59 @@
-# Team email sign-in
+# Team access
 
-GS Hub now has `/sign-in`, email-link callbacks, invitation confirmation and a
-shared Sign in / Sign out control. All screens and errors use the shared English
-and Thai dictionaries. Supabase SSR cookie handling and existing browser/server
-clients are reused; there is no secret or service-role key in the application.
+GS Hub supports email and password at `/sign-in`, plus passkey sign-in for
+accounts that have registered one. Signed-in team members can set or change
+their password and add a passkey under **Account → Account security**.
+**Forgot password?** sends a recovery link to an existing account. New team
+members use their invitation to set their first password.
 
-The app requests email links with `shouldCreateUser: false`; it cannot create
-accounts or enroll users. Every completed link is checked with `auth.getUser()`
-and the existing `wine_can_read` membership helper before opening the database.
-Wine API routes and private Storage remain independently protected by their
-existing server checks and RLS. A Supabase identity without team membership has
-no wine access. Signing out clears browser data through a full page navigation,
-including other tabs receiving the Supabase sign-out event.
+Successful sign-ins require a verified Supabase user and the existing
+`wine_can_read` check. Wine API routes and private Storage also enforce their
+own checks and row-level security. This flow uses the existing Supabase SSR
+cookie handling and keeps the same Auth user IDs and team memberships.
 
-## Remaining Supabase setup
+## Supabase setup
 
-These changes do not configure your hosted Auth service or invite anyone by
-using privileged credentials. A read-only settings check on 13 November 2026
-confirmed that **email authentication is enabled but public sign-ups are still
-enabled**. The application does not offer sign-up, but the provider setting must
-also be disabled to make Auth account creation invite-only. Existing wine RLS
-continues to deny unapproved users regardless of that setting.
+1. In **Authentication → Sign In / Providers**, leave email authentication
+   enabled and disable **Allow new users to sign up** for invite-only access.
+2. In **Authentication → URL Configuration**, set **Site URL** to the HTTPS
+   origin your team uses. Add its exact `/auth/callback` and `/auth/confirm`
+   paths as Redirect URLs.
+3. Under **Authentication → Passkeys**, enable Passkey authentication. Use
+   `GS Hub` as the display name, the bare hostname of the stable GS Hub
+   domain as the Relying Party ID, and the full HTTPS origin as the Relying
+   Party Origin. Enroll passkeys on that domain, since changing the Relying
+   Party ID requires users to re-enroll.
+4. In **Authentication → Email Templates**, use
+   [invitation.html](email-templates/invitation.html) for invitations and
+   [recovery.html](email-templates/recovery.html) for password recovery. The
+   recovery callback also accepts the provider's default PKCE recovery link
+   in the browser that requested it. Verify that SMTP can deliver recovery
+   and invitation emails to team members before relying on email recovery.
+5. For a new team member, invite the existing or new Auth identity and
+   approve it in the GS Hub team roster using the existing enrollment
+   procedure. [approve-chris.sql](database/approve-chris.sql) applies only to
+   the owner-approved first account. Existing approved members keep their
+   current accounts.
 
-In the same Supabase project as `.env.local`:
+While still signed in, existing team members can open **Account security** and
+save a password. A signed-out member who has no password can use **Forgot
+password?** to set one. Once a password works, add a passkey from the same
+screen and verify both sign-in methods from a separate browser session.
 
-1. Open **Authentication → Sign In / Providers** (or **Configuration** in the
-   current dashboard). Disable **Allow new users to sign up**; leave email
-   authentication enabled. Do not enable anonymous sign-ins. Configure custom
-   SMTP if your recipient is not permitted by Supabase's default email service.
-   The default service restricts sending to project-team addresses; a business
-   email being invited to GS Hub is not automatically a Supabase project member.
-2. Open **Authentication → URL Configuration**. Set **Site URL** to the exact
-   origin where you use GS Hub, for example `http://localhost:3000` during local
-   development. Add that origin's `/auth/callback` and `/auth/confirm` URLs to
-   **Redirect URLs**. For deployment use your actual HTTPS origin; avoid broad
-   wildcard redirect URLs. Email templates below use Site URL, so it must point
-   to the application you intend to sign in to.
-3. In **Authentication → Email Templates**, replace **Invite user** with the
-   contents of `email-templates/invitation.html` and **Magic Link** with
-   `email-templates/magic-link.html`. Both use Supabase's token hash and the
-   app's confirmation page. GET only shows a confirmation button, so email link
-   previews do not consume invitations. The button POSTs the hash to
-   `/auth/verify`, verifies its type, validates the email proof, writes SSR
-   cookies and checks membership. Only `email` and `invite` types are accepted;
-   this is not a password reset or public sign-up route.
-4. Open **Authentication → Users → Add user → Send invitation** and invite the
-   owner-approved first account: **chris@gsimport.co.th**. If this account
-   already exists in this project, do not create a duplicate; proceed to step 5.
-   An invitation alone does not grant wine access.
-5. Run the complete `database/approve-chris.sql` file in **SQL Editor** as
-   `postgres`. This small transaction looks up the exact approved address in
-   `auth.users`, grants that user read/write team access, and displays the result.
-   It raises an error if the Auth account does not exist, rather than creating
-   an account or enrolling a different user. Running it again is safe. It does
-   not touch wines, cost references, evidence or photos.
-6. Open the invitation email and select **Continue**, then **Continue sign-in**
-   on GS Hub. For later sessions, visit `/sign-in`, enter the invited address
-   and request a sign-in link. If an invitation was opened before enrollment,
-   finish step 5 and request a new sign-in link. Do not enable public sign-up as
-   a workaround for missing invitations or email-delivery errors.
+Email token links open a confirmation page before a same-origin POST spends
+the token. This allows email previews to open the link without using it.
+Invitations and password recovery open Account security after verification.
+Previously sent magic links still use the existing confirmation and callback
+routes through their expiry.
 
-The standard PKCE callback `/auth/callback?code=...` is also supported for default
-Supabase Magic Link templates. Open those links in the browser that requested
-them; the verifier is kept in the existing SSR cookie storage. Custom templates
-above use token-hash confirmation. Redirect destinations are fixed to the wine
-page or an allowlisted error on `/sign-in`; URL parameters cannot supply an
-external destination. Invalid/expired links never result in successful sign-in.
-Confirmation POSTs require same-origin browser requests. Auth responses are
-private/no-store and confirmation pages suppress referrers and indexing.
-
-The enrollment SQL is **prepared, not applied by this update**. No invitation
-was sent, provider settings changed or email delivery verified by this update.
-The existing schema/import was reported completed by the owner in this chat;
-row counts and live saves still require an authenticated session to verify.
+References: [Supabase password authentication](https://supabase.com/docs/guides/auth/passwords),
+[passkeys](https://supabase.com/docs/guides/auth/passkeys),
+[redirect URLs](https://supabase.com/docs/guides/auth/redirect-urls),
+and [SMTP setup](https://supabase.com/docs/guides/auth/auth-smtp).
 
 ## Verification
 
-```sh
-npm run lint
-npm test
-npm run build
-```
-
-Auth tests cover disabled account creation on link requests, email validation,
-network errors/rate limits, identity and membership checks, unapproved users,
-expired links, token-type validation, fixed redirect destinations, cross-origin
-confirmation rejection, and exact first-account enrollment in local PostgreSQL.
-Local production/browser checks cover translated sign-in and confirmation pages,
-mobile layout, validation and rejected unauthenticated wine requests. Mocked
-callbacks/local SQL do not prove live email delivery or successful real login.
-
-After completing setup, verify a real email link, reload the wine page, and sign
-in independently in another browser. Confirm edits persist across browsers,
-stale saves conflict, unapproved users are denied, and sign-out removes visible
-wine data. These live acceptance checks remain pending until setup is done.
-
-Primary references: [Passwordless email sign-in](https://supabase.com/docs/guides/auth/auth-email-passwordless),
-[SSR clients](https://supabase.com/docs/guides/auth/server-side/creating-a-client),
-[email templates](https://supabase.com/docs/guides/auth/auth-email-templates),
-[SMTP restrictions](https://supabase.com/docs/guides/auth/auth-smtp).
-
-## Troubleshooting email requests
-
-The sign-in form now distinguishes invitation/account failures, disabled email
-sign-in, SMTP recipient restrictions, rate limits, blocked accounts and service
-errors in English and Thai. Failed requests display only a bounded provider error
-code (or HTTP status), never raw responses, credentials, cookies or tokens.
-
-On 14 November 2026, one request for the owner-approved email reproduced
-`otp_disabled`. This failed before session creation or the wine membership check.
-With `shouldCreateUser: false`, Supabase can return this when the Auth account
-has not been invited/created; its general error documentation also describes
-this code as OTP sign-in being disabled. Confirm the exact email exists in
-**Authentication → Users**, and confirm email sign-in is enabled. Invite the
-address if it is missing, then apply `database/approve-chris.sql`. Do not enable
-public registration to bypass this check. Email delivery remains unverified until
-a link request succeeds for an invited account.
-
-For `email_address_not_authorized`, configure a custom SMTP provider for business
-recipients that Supabase's default mail service does not permit. For service
-errors, inspect the project's Auth logs. The app continues to reject failed
-requests; it does not fall back to browser-local wine data or report an email as
-sent when Supabase rejected it.
-
-References: [Auth error codes](https://supabase.com/docs/guides/auth/debugging/error-codes)
-and [Supabase OTP account-creation checks](https://github.com/supabase/auth/blob/master/internal/api/otp.go).
+Run `npm run lint`, `npm test`, and `npm run build`. Auth tests cover both
+credential paths, team membership, recovery, invalid proofs, and fixed redirects.
+Hosted verification needs an approved test account, an allowed HTTPS origin,
+and working email delivery.

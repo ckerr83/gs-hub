@@ -6,7 +6,7 @@ import { confirmationProof } from "./lib/flow";
 import "./styles.css";
 export async function generateMetadata(): Promise<Metadata> {
   return {
-    title: translate(await getLanguage(), "Confirm sign-in"),
+    title: translate(await getLanguage(), "Confirm account access"),
     robots: { index: false, follow: false },
     referrer: "no-referrer",
   };
@@ -24,13 +24,12 @@ export default async function ConfirmPage({
   return (
     <main id="main-content" className="workspace-main access-main">
       <section className="access-card">
-        <h1>{t("Confirm sign-in")}</h1>
+        <h1>{t("Confirm account access")}</h1>
         {proof && "token_hash" in proof ? (
           <>
             <p className="access-intro">
-              {t(
-                "Continue to sign in with your email invitation or sign-in link.",
-              )}
+              {t(proof.type === "recovery" ? "Continue to reset your password." :
+                proof.type === "invite" ? "Continue to set up your account." : "Continue sign-in")}
             </p>
             <form method="post" action="/auth/verify">
               <input type="hidden" name="token_hash" value={proof.token_hash} />
@@ -47,11 +46,11 @@ export default async function ConfirmPage({
           <>
             <p className="access-message access-error" role="alert">
               {t(
-                "This sign-in link is invalid or expired. Request a new link and open it in the same browser.",
+                "This link is invalid or expired. Request a password reset or contact your administrator.",
               )}
             </p>
-            <Link className="button" href="/sign-in">
-              {t("Request a new sign-in link")}
+            <Link className="button" href="/sign-in?mode=reset">
+              {t("Reset password")}
             </Link>
           </>
         )}

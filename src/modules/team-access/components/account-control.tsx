@@ -3,6 +3,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useI18n } from "@/lib/i18n/provider";
+import { SECURITY_PATH } from "../lib/flow";
+import "../account-menu.css";
 export function AccountControl() {
   const { t } = useI18n();
   const [signedIn, setSignedIn] = useState(false),
@@ -46,14 +48,21 @@ export function AccountControl() {
   return (
     <div className="account-control">
       {signedIn ? (
-        <button
-          className="account-button"
-          type="button"
-          onClick={signOut}
-          disabled={pending}
-        >
-          {t(pending ? "Signing out…" : "Sign out")}
-        </button>
+        <details className="account-menu" onKeyDown={(event) => {
+          if (event.key !== "Escape") return;
+          event.currentTarget.open = false;
+          event.currentTarget.querySelector("summary")?.focus();
+        }}>
+          <summary className="account-button">{t("Account")}</summary>
+          <div className="account-menu-actions">
+            <Link className="account-button" href={SECURITY_PATH} onClick={(event) => {
+              event.currentTarget.closest("details")?.removeAttribute("open");
+            }}>{t("Account security")}</Link>
+            <button className="account-button" type="button" onClick={signOut} disabled={pending}>
+              {t(pending ? "Signing out…" : "Sign out")}
+            </button>
+          </div>
+        </details>
       ) : (
         <Link className="account-button" href="/sign-in">
           {t("Sign in")}

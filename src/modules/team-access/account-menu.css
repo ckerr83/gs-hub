@@ -1,0 +1,32 @@
+.account-menu summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.account-menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.account-menu-actions {
+  position: absolute;
+  z-index: 10;
+  right: 0;
+  top: calc(100% + .35rem);
+  display: grid;
+  min-width: 10rem;
+  gap: .25rem;
+  padding: .35rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: .45rem;
+  box-shadow: 0 8px 24px #292d2926;
+}
+
+.account-menu-actions .account-button {
+  justify-content: flex-start;
+  border-color: transparent;
+}
+
+.account-menu-actions .account-button:hover {
+  background: var(--background);
+}

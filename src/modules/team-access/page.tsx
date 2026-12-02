@@ -18,7 +18,9 @@ export default async function SignInPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  let error: AccessError | null = accessError((await searchParams).error),
+  const params = await searchParams;
+  const recovery = params.mode === "reset";
+  let error: AccessError | null = accessError(params.error),
     approved = false;
   try {
     const client = await createClient();
@@ -31,6 +33,6 @@ export default async function SignInPage({
   } catch {
     error = "unavailable";
   }
-  if (approved) redirect("/wine-database");
-  return <SignInForm initialError={error} />;
+  if (approved && !recovery) redirect("/wine-database");
+  return <SignInForm key={recovery ? "reset" : "sign-in"} initialError={error} recovery={recovery} />;
 }
