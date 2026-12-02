@@ -98,10 +98,10 @@ export function PlannerHost() {
     <main id="main-content" className="workspace-main planner-page">
       {load && "data" in load ? <PlannerMount data={load.data} /> : (
         <div className="excise-planner">
-          <h1>{t("Excise Price Planner")}</h1>
+          <h1>{t("Excise Price Optimiser")}</h1>
           {load === null ? <p role="status">{t("Loading…")}</p> : (
             <div className="planner-load-error">
-              <p role="alert">{t(load.error === "auth" ? "Sign in to use the Excise Price Planner." :
+              <p role="alert">{t(load.error === "auth" ? "Sign in to use the Excise Price Optimiser." :
                 errorMessage[load.error === "conflict" ? "incomplete" : load.error] ?? errorMessage.unavailable)}</p>
               {load.error === "auth" ? <Link className="button button-primary" href="/sign-in">{t("Sign in")}</Link> :
                 <button className="button" type="button" onClick={() => { setLoad(null); setAttempt(count => count + 1); }}>{t("Retry")}</button>}

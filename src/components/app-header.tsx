@@ -5,6 +5,7 @@ import Image from "next/image";
 import logo from "@/assets/gs-import-logo.png";
 import { usePathname } from "next/navigation";
 import { useI18n } from "@/lib/i18n/provider";
+import { AppNavigation } from "./app-navigation";
 export function AppHeader() {
   const pathname = usePathname(),
     { t, language, setLanguage } = useI18n();
@@ -23,27 +24,7 @@ export function AppHeader() {
           />
           <span className="brand-name">GS Hub</span>
         </Link>
-        <nav className="main-nav" aria-label={t("Main navigation")}>
-          {[
-            { href: "/", label: t("Dashboard") },
-            { href: "/wine-database", label: t("Wine database") },
-            { href: "/shipments", label: t("Shipments") },
-            { href: "/excise-price-optimiser", label: t("Excise Price Planner") },
-            { href: "/cost-structure", label: t("Cost Structure") },
-          ].map(({ href, label }) => (
-            <Link
-              key={href}
-              href={href}
-              aria-current={
-                (href === "/" ? pathname === "/" : pathname.startsWith(href))
-                  ? "page"
-                  : undefined
-              }
-            >
-              {label}
-            </Link>
-          ))}
-        </nav>
+        <AppNavigation key={pathname} pathname={pathname} />
         <div
           className="language-switch"
           role="group"

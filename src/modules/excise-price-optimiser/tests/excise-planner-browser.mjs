@@ -24,7 +24,8 @@ const {chromium}=playwright.default??playwright;
   await page.route(api,route=>route.fulfill({json:data}));
   await page.goto(origin);
   const stored=await page.evaluate(()=>JSON.stringify({local:{...localStorage},session:{...sessionStorage}}));
-  await page.getByRole('link',{name:'Excise Price Planner',exact:true}).click();
+  await page.getByRole('button',{name:'Operations',exact:true}).click();
+  await page.getByRole('link',{name:'Excise Price Optimiser',exact:true}).click();
   await page.locator('#planner-wine').waitFor();
   assert.match(page.url(),/\/excise-price-optimiser$/);
   await page.locator('#planner-search').fill('Estampa');await page.locator('#planner-wine').selectOption(p.id);
@@ -77,10 +78,10 @@ const {chromium}=playwright.default??playwright;
   for (const width of [320,390,601,768]) {
    await page.setViewportSize({width,height:844});
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`No horizontal overflow at ${width}px`);
-   const navFits=await page.getByRole('link',{name:'Excise Price Planner',exact:true}).evaluate(link=>{
+   const navFits=await page.getByRole('button',{name:'Operations',exact:true}).evaluate(button=>{
     const text=document.createRange();
-    text.selectNodeContents(link);
-    const label=text.getBoundingClientRect(),nav=link.closest('nav').getBoundingClientRect();
+    text.selectNodeContents(button);
+    const label=text.getBoundingClientRect(),nav=button.closest('nav').getBoundingClientRect();
     return label.top>=nav.top && label.bottom<=nav.bottom;
    });
    assert.ok(navFits,`Navigation label fits at ${width}px`);
@@ -108,7 +109,7 @@ const {chromium}=playwright.default??playwright;
   await page.unroute(api);
   await page.route(api,route=>route.fulfill({status:401,json:{error:'auth'}}));
   await page.reload();
-  await page.getByRole('alert').filter({hasText:'Sign in to use the Excise Price Planner.'}).waitFor();
+  await page.getByRole('alert').filter({hasText:'Sign in to use the Excise Price Optimiser.'}).waitFor();
   assert.equal(await page.locator('main').getByRole('link',{name:'Sign in',exact:true}).getAttribute('href'),'/sign-in');
   assert.equal(await page.locator('#planner-wine').count(),0);
   console.log('PASS: selection, live tax and profitability, bounds, both resets, 600-bottle impact, invalid inputs, keyboard/pointer sliders, missing context, desktop/mobile and zero database/local workspace mutations.');

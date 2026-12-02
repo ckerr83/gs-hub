@@ -29,6 +29,7 @@ try {
   });
   await page.route("**/api/cost-structure", route => route.fulfill({ json: data }));
   await page.goto(origin);
+  await page.getByRole("button", { name: "Operations", exact: true }).click();
   await page.getByRole("link", { name: "Cost Structure", exact: true }).click();
   const producer = page.getByRole("combobox", { name: /^Producer/ });
   await producer.selectOption("Hatch");

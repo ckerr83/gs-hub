@@ -1,4 +1,4 @@
-# Excise Price Planner
+# Excise Price Optimiser
 
 Open `/excise-price-optimiser` from the GS Hub header. The planner reads the shared wine catalogue and shipment versions through the existing team authorization and Supabase policies. It keeps scenarios in memory until the page closes or reloads.
 
