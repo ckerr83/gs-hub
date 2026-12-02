@@ -9,6 +9,8 @@ const sections: { label: TranslationKey; items: { label: TranslationKey; href?: 
   {
     label: "Operations",
     items: [
+      { href: "/excise-price-optimiser", label: "Excise Price Optimiser" },
+      { href: "/cost-structure", label: "Cost Structure" },
       { href: "/shipments", label: "Shipments" },
     ],
   },

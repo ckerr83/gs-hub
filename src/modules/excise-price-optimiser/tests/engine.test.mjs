@@ -1,0 +1,13 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {calculate,allocate,validateImport} from '../calculations/engine.mjs';
+import {seed} from './fixtures/seed.mjs';
+test('Estampa reconciles goods, taxes, VAT and combined service forecast without duplicate EXW',()=>{const c=calculate(seed);assert.equal(c.quantity,672);assert.equal(c.goods,179069.59);assert.equal(c.tax,113648.37);assert.equal(c.total,364824.64);assert.equal(c.vat,19982.46);assert.equal(c.cash,384807.10);assert.deepEqual(c.errors,[]);});
+test('allocation preserves every satang with unequal weights',()=>{for(const a of [0,.01,1,5000,21272.96]){const x=allocate(a,[120,60,60,60,60,120,42,36,36,36,42]);assert.equal(Math.round(x.reduce((a,b)=>a+b,0)*100),Math.round(a*100));}});
+test('pallet-specific expense does not leak into another pallet',()=>{const s=structuredClone(seed);s.pallets.push('Second');s.wines[0].pallet='Second';s.expenses=[{name:'Test',amount:100,vat:7,pallet:'Second',status:'actual'}];const c=calculate(s);assert.equal(c.lines[0].shared,100);assert.equal(c.lines[1].shared,0);assert.equal(c.vat,19989.46);});
+test('changing quantity cannot silently reuse assessed taxes',()=>{const s=structuredClone(seed);s.wines[0].qty=100;assert.ok(calculate(s).errors.some(e=>e.includes('quantity differs')));s.taxMode='model';assert.deepEqual(calculate(s).errors,[]);assert.equal(calculate(s).lines[0].excise,13575);});
+test('manual clearance input and VAT are independent',()=>{const s=structuredClone(seed);s.expenses[1].amount=13995.40;s.expenses[1].vat=100;const a=calculate(seed),b=calculate(s);assert.equal(Math.round((a.total-b.total)*100),1200460);assert.equal(b.vat,a.vat+100);});
+test('model taxes use pure alcohol litres and manual RRP',()=>{const s=structuredClone(seed);s.taxMode='model';const c=calculate(s);assert.equal(c.lines[6].excise,5859);assert.equal(c.lines[10].excise,5386.5);});
+test('import rejects malformed records',()=>{assert.throws(()=>validateImport({}));assert.doesNotThrow(()=>validateImport({format:'gs-import-review-v1',shipments:[structuredClone(seed)]}));const s=structuredClone(seed);s.expenses[0].amount=-10;assert.throws(()=>validateImport({format:'gs-import-review-v1',shipments:[s]}));});
+test('unfinished empty drafts survive serialization',()=>{const s=structuredClone(seed);s.wines=[];s.expenses=[];assert.doesNotThrow(()=>validateImport(JSON.parse(JSON.stringify({format:'gs-import-review-v1',shipments:[s]}))));});
+test('unsafe identifiers and zero case sizes are rejected',()=>{for(const patch of [{id:'x" onclick="alert(1)'},{caseSize:0}]){const s=structuredClone(seed);Object.assign(s.wines[0],patch);assert.throws(()=>validateImport({format:'gs-import-review-v1',shipments:[s]}));}});

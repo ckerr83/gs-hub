@@ -17,6 +17,9 @@ export const thai = {
   "Shipment costs could not be loaded. Check the shipment database setup and retry.": "โหลดต้นทุนจากการนำเข้าไม่ได้ โปรดตรวจสอบการตั้งค่าฐานข้อมูลการนำเข้าแล้วลองใหม่",
   "Loading…": "กำลังโหลด…",
   "Shipments": "การนำเข้า",
+  "Excise Price Optimiser": "ปรับราคาสรรพสามิตให้เหมาะสม",
+  "Cost Structure": "โครงสร้างต้นทุน",
+  "Sign in to use the Excise Price Optimiser.": "เข้าสู่ระบบเพื่อใช้เครื่องมือปรับราคาสรรพสามิต",
   "Email sign-in is disabled in Supabase. Ask an administrator to enable it.":
     "Supabase ปิดการเข้าสู่ระบบด้วยอีเมลอยู่ โปรดให้ผู้ดูแลเปิดใช้งาน",
   "Sign in": "เข้าสู่ระบบ",
