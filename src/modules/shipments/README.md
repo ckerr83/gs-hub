@@ -165,3 +165,36 @@ rewritten. Wine details link to `/shipments?shipment=<id>&version=<snapshot-id>`
 No additional SQL is required for this projection. It uses the existing authorized
 shipment reader, complete record loading, version checks and RLS. If those reads
 fail, the wine endpoint reports an error instead of substituting snapshot data.
+
+## Incomplete-order calculations (20 November 2026)
+
+Blank duty on a newly selected wine and blank expense VAT remain unknown, not
+zero. Previously either caused every card and purchase-cost cell to disappear.
+`calculations/known-costs.ts` now keeps independently known source/goods and
+expense amounts visible. Landed totals, tax totals and funding remain blocked
+until all required inputs pass the existing validation; no partial calculation
+can be confirmed as a forecast.
+
+`calculations/input-issues.ts` and `components/calculation-issues.tsx` identify the
+wine/expense and exact fields, with Edit buttons and English/Thai instructions.
+Wine duty is the THB total for that line; expense VAT is an amount in the expense
+currency. Enter explicit zero only where there is no charge. Existing nulls and
+historical versions are not rewritten.
+
+Regression tests reproduce the Borsao 640-unit order with 352/192/96 quantities,
+check known purchase totals, block incomplete confirmation, and resolve only
+when explicit values are entered. Local PostgreSQL UI verification exercised
+all four Edit links, saved the completed inputs, reloaded, and retained totals.
+Screenshots `docs/verification/incomplete-order.png` and `completed-inputs.png`
+use disposable test expenses; they are not the user's live order.
+
+Verification also found `database/import/007-source-evidence.sql` contained a
+shipment-import statement instead of evidence. It was regenerated from the
+retained source and restored to its existing manifest SHA-256. This repairs
+prepared SQL only; no SQL was applied to Supabase.
+
+Borsao historical audit: saved excise totals 166408 / 85008 / 43944 match model
+quantities 352 / 192 / 96 at the saved registered price/ABVs. The historical actual
+record instead divides by 320 / 240 / 80. Confirm original received/assessed
+quantities before appending a corrected actual version. Do not rewrite the
+immutable original version or substitute a forecast as an actual.

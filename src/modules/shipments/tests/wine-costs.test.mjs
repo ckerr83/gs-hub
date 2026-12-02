@@ -72,3 +72,40 @@ test('no name matching, no source mutation, and no silent fallback for an unknow
  const wines=withShipmentCosts([{id:'same-name-different-id',name:s.wines[0].name,importedCost:{cost:100}}],[s]);
  assert.equal(wines[0].shipmentCosts.history.length,0);assert.equal(cost(wines[0]),100);
 });
+
+test('supplier prices use the same actual version as landed cost, without changing catalogue defaults',async()=>{
+ const {supplierPricing}=await import('../../wine-database/lib/model.ts');
+ const s=dated(fixture());s.snapshots=[];s.wines=s.wines.slice(0,1);
+ Object.assign(s.wines[0],{casePrice:120,caseSize:6,discount:10,qty:12});s.currency='EUR';
+ s.snapshots=[snapshot(s,'Actual (complete)')];s.stage='proposed';
+ s.currency='AUD';s.wines[0].casePrice=600;s.wines[0].discount=50;
+ const original={id:s.wines[0].productId,sourceCost:999,currency:'USD',discount:0,sellingPrice:2000};
+ const [wine]=withShipmentCosts([original],[s]);const p=supplierPricing(wine);
+ assert.equal(p.currency,'EUR');assert.equal(p.sourceCost,20);assert.equal(p.discount,10);assert.equal(p.netCost,18);
+ assert.equal(p.shipment,wine.shipmentCosts.actual);
+ assert.equal(metrics(wine).profit,2000-p.shipment.cost);
+ assert.equal(wine.sourceCost,999);assert.equal(wine.currency,'USD');
+});
+test('supplier aggregation weights mixed prices and discounts and preserves missing inputs',async()=>{
+ const {supplierPricing}=await import('../../wine-database/lib/model.ts');
+ const s=dated(fixture());s.snapshots=[];s.stage='proposed';s.wines=s.wines.slice(0,1);
+ Object.assign(s.wines[0],{casePrice:120,caseSize:6,discount:10,qty:12});
+ s.wines.push({...s.wines[0],id:'other-pallet',casePrice:240,discount:25,qty:24});
+ const read=()=>supplierPricing(withShipmentCosts([{id:s.wines[0].productId,sourceCost:999,discount:0,currency:'USD'}],[s])[0]);
+ let p=read();assert.ok(Math.abs(p.sourceCost-1200/36)<1e-10);assert.equal(p.discount,22);assert.equal(p.netCost,26);
+ s.wines[1].discount=null;p=read();assert.equal(p.discount,null);assert.equal(p.netCost,null);assert.ok(p.sourceCost>0);
+ s.wines[1].casePrice=null;p=read();assert.equal(p.sourceCost,null);assert.equal(p.netCost,null);
+ const fallback=supplierPricing({sourceCost:10,currency:'EUR',discount:20});assert.equal(fallback.netCost,8);assert.equal(fallback.shipment,null);
+});
+
+test('default selects the latest shipment; explicit selection keeps supplier and landed basis together',async()=>{
+ const {supplierPricing}=await import('../../wine-database/lib/model.ts');
+ const old=dated(fixture());old.stage='closed';old.snapshots=[snapshot(old,'Actual (complete)','2026-01-01T00:00:00Z')];
+ const recent=dated(fixture());recent.id='recent-shipment';recent.updatedAt='2026-12-01T00:00:00Z';recent.stage='proposed';recent.snapshots=[];recent.currency='EUR';recent.wines[0].casePrice=600;
+ const [wine]=withShipmentCosts([{id:old.wines[0].productId,sellingPrice:2000}],[old,recent]);
+ assert.equal(supplierPricing(wine).shipment.shipmentId,recent.id);assert.equal(costBasis(wine),'Calculated');
+ assert.equal(cost(wine),supplierPricing(wine).shipment.cost);
+ wine.shipmentCosts.selectedShipmentId=old.id;
+ assert.equal(supplierPricing(wine).shipment.shipmentId,old.id);assert.equal(costBasis(wine),'Actual');
+ assert.equal(cost(wine),supplierPricing(wine).shipment.cost);assert.equal(metrics(wine).profit,2000-cost(wine));
+});

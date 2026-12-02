@@ -1,4 +1,7 @@
 export const thai = {
+  "Shipment cost basis": "ฐานต้นทุนจากการนำเข้า",
+  "Defaults to the most recent shipment. Actuals supersede calculations within the selected shipment.": "ใช้รายการนำเข้าล่าสุดเป็นค่าเริ่มต้น ต้นทุนจริงใช้แทนต้นทุนคำนวณภายในรายการนำเข้าที่เลือก",
+  "Supplier fields here are catalogue defaults. Shipment-linked prices and discounts must be edited in the shipment.": "ข้อมูลผู้จำหน่ายที่นี่เป็นค่าเริ่มต้นของรายการไวน์ ราคาและส่วนลดที่เชื่อมกับการนำเข้าต้องแก้ไขในรายการนำเข้า",
   "Landed cost": "ต้นทุนรวมถึงปลายทาง",
   "Calculated": "คำนวณ",
   "Actual": "จริง",

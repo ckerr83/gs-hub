@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { useI18n } from "@/lib/i18n/provider";
+import { formatPercentage } from "@/lib/percentage.mjs";
 import { Modal } from "./modal";
 import { BottleImage } from "./bottle-image";
-import { cost, costBasis, metrics, wineStyle } from "../lib/model";
+import { cost, costBasis, metrics, supplierPricing, wineStyle } from "../lib/model";
 import { WineShipmentHistory } from "./wine-shipment-history";
 import type { JsonValue, Wine, WineEvidence } from "../types";
 
@@ -42,14 +43,16 @@ export function WineDetails({
   onEdit,
   onDelete,
   editable,
+  onShipmentChange,
 }: {
   wine: Wine;
   onClose: () => void;
   onEdit: () => void;
   onDelete: () => void;
   editable: boolean;
+  onShipmentChange: (shipmentId: string) => void;
 }) {
-  const { t, baht, number, date } = useI18n();
+  const { t, baht, number, date, language } = useI18n();
   const [evidence, setEvidence] = useState<WineEvidence | null>(null);
   const [evidenceError, setEvidenceError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -86,7 +89,7 @@ export function WineDetails({
     [t("Variety / blend"), wine.variety || t("Not recorded")],
     [
       t("ABV"),
-      wine.abv == null ? t("Not recorded") : `${number(wine.abv, 1)}%`,
+      wine.abv == null ? t("Not recorded") : formatPercentage(wine.abv, language),
     ],
     [
       t("Bottle size"),
@@ -98,6 +101,8 @@ export function WineDetails({
     ],
     [t("SKU"), wine.sku || t("Not recorded")],
   ];
+  const supplier = supplierPricing(wine);
+  const shipments = [...new Map((wine.shipmentCosts?.history ?? []).map(entry => [entry.shipmentId, entry.shipmentName])).entries()];
   const prices = [
     [t("Legacy landed reference"), baht(wine.landedReference)],
     [t("RRP (THB)"), baht(wine.rrp)],
@@ -108,12 +113,12 @@ export function WineDetails({
     ],
     [
       t("Supplier cost / bottle"),
-      `${wine.currency} ${number(wine.sourceCost, 4)}`,
+      `${supplier.currency || "—"} ${number(supplier.sourceCost, 4)}`,
     ],
-    [t("Supplier discount"), `${number(wine.discount, 1)}%`],
+    [t("Supplier discount"), formatPercentage(supplier.discount, language)],
     [
       t("Net supplier cost"),
-      `${wine.currency} ${number(wine.sourceCost == null || wine.discount == null ? null : wine.sourceCost * (1 - wine.discount / 100), 4)}`,
+      `${supplier.currency || "—"} ${number(supplier.netCost, 4)}`,
     ],
     [
       t("Registered price"),
@@ -132,6 +137,13 @@ export function WineDetails({
       wide
     >
       <div className="modal-body">
+        {!!shipments.length && <label className="field">
+          {t("Shipment cost basis")}
+          <select value={supplier.shipment?.shipmentId ?? ""} onChange={event => onShipmentChange(event.target.value)}>
+            {shipments.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+          </select>
+          <small>{t("Defaults to the most recent shipment. Actuals supersede calculations within the selected shipment.")}</small>
+        </label>}
         <div className="wine-detail-top">
           <div className="detail-photo">
             <BottleImage key={wine.imageUrl} wine={wine} large />

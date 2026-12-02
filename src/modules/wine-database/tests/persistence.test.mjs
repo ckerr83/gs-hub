@@ -20,6 +20,7 @@ registerHooks({
   },
 });
 const { collectAll, fromRow, editableRow } = await import("../lib/records.ts");
+const { formatPercentage } = await import("../../../lib/percentage.mjs");
 const { filterWines } = await import("../lib/catalogue.ts");
 const { reconcileWine, readBackup } = await import("../lib/reconciliation.ts");
 const { translate, localeFor, thai } =
@@ -35,6 +36,23 @@ const filters = {
   reviewOnly: false,
   sort: "producer",
 };
+test("wine percentages remove floating-point tails and retain meaningful differences", () => {
+  const row = {
+    abv: 0.145 * 100,
+    supplier_discount: 0.07 * 100,
+    source_cost: 9.123456789,
+  };
+  const wine = fromRow(row);
+  assert.equal(wine.abv, 14.5);
+  assert.equal(wine.discount, 7);
+  assert.equal(wine.sourceCost, row.source_cost);
+  assert.equal(editableRow({ ...wine, abv: 14.99999999998 }).abv, 15);
+  assert.equal(editableRow({ ...wine, abv: 14.5 }).abv, 14.5);
+  assert.equal(editableRow({ ...wine, abv: 14.504321 }).abv, 14.504321);
+  assert.equal(formatPercentage(row.abv, "en-GB"), "14.5%");
+  assert.equal(formatPercentage(14.55, "en-GB"), "14.55%");
+  assert.equal(formatPercentage(null, "en-GB"), "—");
+});
 test("all records load even when API limits each response to fewer than 500", async () => {
   const source = Array.from({ length: 1307 }, (_, i) => ({
     id: String(i).padStart(5, "0"),

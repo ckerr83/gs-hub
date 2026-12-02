@@ -2,6 +2,7 @@
 
 import { useId, useState, type FormEvent } from "react";
 import { useI18n } from "@/lib/i18n/provider";
+import { cleanPercentage } from "@/lib/percentage.mjs";
 import { errorMessage } from "../lib/api";
 import type { TranslationKey } from "@/lib/i18n/dictionaries";
 import { Modal } from "./modal";
@@ -29,7 +30,7 @@ export function WineForm({
     ["variety", "Variety / blend", "text", wine?.variety ?? "", false],
     ["country", "Country", "text", wine?.country ?? "", false],
     ["sku", "SKU", "text", wine?.sku ?? "", false],
-    ["abv", "ABV (%)", "number", wine?.abv ?? "", false],
+    ["abv", "ABV (%)", "number", cleanPercentage(wine?.abv ?? null) ?? "", false],
     ["ml", "Bottle size (ml)", "number", wine?.ml ?? "", false],
     ["caseSize", "Bottles per case", "number", wine?.caseSize ?? "", false],
     [
@@ -51,7 +52,7 @@ export function WineForm({
       "discount",
       "Supplier discount (%)",
       "number",
-      wine?.discount ?? "",
+      cleanPercentage(wine?.discount ?? null) ?? "",
       false,
     ],
     [
@@ -80,12 +81,12 @@ export function WineForm({
       wineType: text("wineType"),
       country: text("country"),
       sku: text("sku"),
-      abv: numeric("abv"),
+      abv: cleanPercentage(numeric("abv")),
       ml: numeric("ml"),
       caseSize: numeric("caseSize"),
       sourceCost: numeric("sourceCost"),
       currency: text("currency"),
-      discount: numeric("discount"),
+      discount: cleanPercentage(numeric("discount")),
       registeredPrice: numeric("registeredPrice"),
       registeredPriceSource:
         wine && wine.registeredPrice === numeric("registeredPrice")
@@ -134,6 +135,7 @@ export function WineForm({
     >
       <form onSubmit={submit} noValidate>
         <div className="modal-body">
+          <p>{t("Supplier fields here are catalogue defaults. Shipment-linked prices and discounts must be edited in the shipment.")}</p>
           <div className="form-grid">
             {fields.map(([name, label, type, value, required]) => (
               <label className="field" key={name} htmlFor={`${id}-${name}`}>

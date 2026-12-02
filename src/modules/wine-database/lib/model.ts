@@ -9,23 +9,37 @@ export function wineStyle(wine: Wine) {
   return "Other";
 }
 
-export function costBasis(wine: Wine) {
+export function selectedShipmentCost(wine: Wine) {
   const costs = wine.shipmentCosts;
-  if (costs?.actual) return costs.actual.status === "complete" ? "Actual" : "Actual · partial";
-  if (costs?.calculated) return "Calculated";
-  if (costs?.history.length) return "No cost basis";
+  if (!costs) return null;
+  const id = costs.selectedShipmentId ?? costs.history[0]?.shipmentId;
+  const versions = costs.history.filter(entry => entry.shipmentId === id);
+  return versions.find(entry => entry.kind === "actual") ?? versions[0] ?? null;
+}
+
+// Supplier inputs and landed costs must describe the same selected version.
+export function supplierPricing(wine: Wine) {
+  const selected = selectedShipmentCost(wine);
+  if (selected) return { ...selected.supplier, shipment: selected };
+  return {
+    currency: wine.currency, sourceCost: wine.sourceCost, discount: wine.discount,
+    netCost: wine.sourceCost == null || wine.discount == null ? null : wine.sourceCost * (1 - wine.discount / 100),
+    shipment: null,
+  };
+}
+
+export function costBasis(wine: Wine) {
+  const selected = selectedShipmentCost(wine);
+  if (selected) return selected.kind === "actual" ? selected.status === "complete" ? "Actual" : "Actual · partial" : "Calculated";
   return wine.importedCost?.cost != null ? "Landed reference" : "No cost basis";
 }
 
-// Recorded actuals supersede calculations, with partial versions labelled.
-// Missing shipment inputs must not silently fall back to an old imported value.
+// Actuals supersede calculations within the chosen shipment only.
 export function cost(wine: Wine) {
-  const basis = costBasis(wine);
-  if (basis === "Actual" || basis === "Actual · partial") return wine.shipmentCosts!.actual!.cost;
-  if (basis === "Calculated") return wine.shipmentCosts!.calculated!.cost;
-  if (basis === "No cost basis") return null;
-  return wine.importedCost?.cost ?? null;
+  const selected = selectedShipmentCost(wine);
+  return selected ? selected.cost : wine.importedCost?.cost ?? null;
 }
+
 export function metrics(wine: Wine) {
   const landed = cost(wine),
     sales = wine.sellingPrice;

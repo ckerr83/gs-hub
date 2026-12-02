@@ -1,4 +1,5 @@
 import type { Wine } from "../../wine-database/types.ts";
+import { cleanPercentage } from "../../../lib/percentage.mjs";
 import type { Shipment, ShipmentData, ShipmentWine, Snapshot } from "../types.ts";
 import { calculate } from "../calculations/shipment-costing";
 import { D } from "../calculations/decimal";
@@ -21,7 +22,7 @@ export function productIssue(s: ShipmentData, w: Wine, pallet: string): string |
     return null;
 }
 export function productLine(w: Wine, pallet: string): ShipmentWine {
-    return { id: crypto.randomUUID(), productId: w.id, name: w.name, producer: w.producer, vintage: w.vintage, sku: w.sku, country: w.country, variety: w.variety, imageUrl: w.imageUrl, pallet, qty: w.caseSize!, caseSize: w.caseSize!, casePrice: D(w.sourceCost!).mul(D(w.caseSize!)).number(), discount: w.discount, abv: w.abv, ml: w.ml, registeredPrice: w.registeredPrice, salesPrice: w.sellingPrice, duty: null, excise: null, local: null, funds: null, assessedQty: null };
+    return { id: crypto.randomUUID(), productId: w.id, name: w.name, producer: w.producer, vintage: w.vintage, sku: w.sku, country: w.country, variety: w.variety, imageUrl: w.imageUrl, pallet, qty: w.caseSize!, caseSize: w.caseSize!, casePrice: D(w.sourceCost!).mul(D(w.caseSize!)).number(), discount: cleanPercentage(w.discount), abv: cleanPercentage(w.abv), ml: w.ml, registeredPrice: w.registeredPrice, salesPrice: w.sellingPrice, duty: null, excise: null, local: null, funds: null, assessedQty: null };
 }
 export function snapshotData(s: Shipment): ShipmentData {
     const { version, updatedAt, snapshots, notes, ...data } = structuredClone(s);
@@ -42,7 +43,16 @@ export function applyAction(stored: Shipment | null, input: Shipment, action: Ac
         throw Error('conflict');
     if (stored && !editable(stored) && action === 'save')
         throw Error('Open an editable draft first.');
-    const s = action === 'save' || action === 'confirm' || action === 'partial' || action === 'complete' ? structuredClone(input) : structuredClone(stored!);
+    const usesDraft = action === 'save' || action === 'confirm' || action === 'partial' || action === 'complete';
+    const s = structuredClone(usesDraft ? input : stored!);
+    if (usesDraft) {
+        s.rules.valueRate = cleanPercentage(s.rules.valueRate);
+        s.rules.localRate = cleanPercentage(s.rules.localRate);
+        for (const wine of s.wines) {
+            wine.abv = cleanPercentage(wine.abv);
+            wine.discount = cleanPercentage(wine.discount);
+        }
+    }
     if (stored) {
         Object.assign(s, { stage: stored.stage, forecastId: stored.forecastId, arrivalDate: stored.arrivalDate, orderDate: stored.orderDate, actualConfirmed: stored.actualConfirmed, snapshots: structuredClone(stored.snapshots), notes: structuredClone(stored.notes) });
     }

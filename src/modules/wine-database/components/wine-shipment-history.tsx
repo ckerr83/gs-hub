@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useI18n } from "@/lib/i18n/provider";
 import type { Wine } from "../types";
-import { costBasis } from "../lib/model";
+import { costBasis, selectedShipmentCost } from "../lib/model";
 import type { WineShipmentCost } from "@/modules/shipments/data/wine-costs";
 
 function sourceUrl(entry: WineShipmentCost) {
@@ -13,7 +13,7 @@ function sourceUrl(entry: WineShipmentCost) {
 export function WineShipmentHistory({ wine }: { wine: Wine }) {
   const { t, baht, number, date } = useI18n();
   const costs = wine.shipmentCosts;
-  const current = costs?.actual ?? costs?.calculated;
+  const current = selectedShipmentCost(wine);
   return <section className="detail-section shipment-cost-history">
     <h3>{t("Shipment cost history")}</h3>
     {current ? <p>

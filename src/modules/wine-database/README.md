@@ -298,3 +298,18 @@ forecast exists; the details identify which shipment supplies the displayed valu
 The existing shipment schema and records must be installed in the same Supabase
 project. Deployment does not run that SQL. This integration is tested locally;
 live Supabase write/reload verification remains a separate acceptance check.
+
+### Shipment supplier prices and selected basis
+
+Supplier/bottle, currency and discount now come from the same shipment version as
+landed cost. Details contains a shipment selector; the default is the shipment with
+the latest saved cost-basis date (the existing history ordering). Within that
+shipment, the latest recorded actual supersedes calculated versions. Selection
+updates the table and profit/margin/markup, and lasts for the current page session.
+Catalogue supplier fields remain defaults for unlinked wines and new shipment
+lines; they do not overwrite shipment prices. Missing shipment purchase inputs
+remain unknown. Registered and sales prices remain separately maintained fields.
+Repeated lines within a shipment use quantity-weighted gross/net purchase values
+and an effective discount; separate shipments are never averaged together.
+No database migration is required. Deployment and authenticated live verification
+are separate from local lint, regression tests and build checks.

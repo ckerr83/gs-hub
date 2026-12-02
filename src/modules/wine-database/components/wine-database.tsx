@@ -33,6 +33,8 @@ export function WineDatabase() {
   }, [raw]);
   const [wines, setWines] = useState<Wine[]>([]),
     [canWrite, setCanWrite] = useState(false);
+  const [shipmentSelections, setShipmentSelections] = useState<Record<string, string>>({});
+  const displayedWines = useMemo(() => wines.map(wine => wine.shipmentCosts ? ({ ...wine, shipmentCosts: { ...wine.shipmentCosts, selectedShipmentId: shipmentSelections[wine.id] } }) : wine), [wines, shipmentSelections]);
   const [loading, setLoading] = useState(true),
     [loadError, setLoadError] = useState("");
   const [query, setQuery] = useState(""),
@@ -91,11 +93,11 @@ export function WineDatabase() {
   const filtered = useMemo(
     () =>
       filterWines(
-        wines,
+        displayedWines,
         { query, producer, country, style, reviewOnly, sort },
         localeFor(language),
       ),
-    [wines, query, producer, country, style, reviewOnly, sort, language],
+    [displayedWines, query, producer, country, style, reviewOnly, sort, language],
   );
   const hasFilters = !!(query || producer || country || style || reviewOnly);
   const errorText = (
@@ -437,7 +439,8 @@ export function WineDatabase() {
       {panel?.kind === "details" && (
         <WineDetails
           key={panel.wine.id}
-          wine={panel.wine}
+          wine={displayedWines.find(wine => wine.id === panel.wine.id) ?? panel.wine}
+          onShipmentChange={(shipmentId) => setShipmentSelections(previous => ({ ...previous, [panel.wine.id]: shipmentId }))}
           onClose={close}
           editable={canWrite && !loading && !loadError}
           onEdit={() => setPanel({ kind: "edit", wine: panel.wine })}

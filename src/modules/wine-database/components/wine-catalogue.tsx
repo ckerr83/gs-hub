@@ -1,7 +1,8 @@
 "use client";
 import { BottleImage } from "./bottle-image";
-import { cost, costBasis, metrics, wineStyle } from "../lib/model";
+import { cost, costBasis, metrics, supplierPricing, wineStyle } from "../lib/model";
 import { useI18n } from "@/lib/i18n/provider";
+import { formatPercentage } from "@/lib/percentage.mjs";
 import type { Wine } from "../types";
 export function WineCatalogue({
   wines,
@@ -10,7 +11,7 @@ export function WineCatalogue({
   wines: Wine[];
   onSelect: (wine: Wine) => void;
 }) {
-  const { t, number, baht } = useI18n();
+  const { t, number, baht, language } = useI18n();
   return (
     <>
       <p className="table-scroll-hint">
@@ -56,6 +57,7 @@ export function WineCatalogue({
           <tbody>
             {wines.map((wine) => {
               const { margin, markup, profit } = metrics(wine);
+              const supplier = supplierPricing(wine);
               return (
                 <tr key={wine.id}>
                   <td>
@@ -85,15 +87,15 @@ export function WineCatalogue({
                     <small>{wine.vintage || t("Not recorded")}</small>
                   </td>
                   <td className="numeric">
-                    {wine.abv == null ? "—" : `${number(wine.abv, 1)}%`}
+                    {formatPercentage(wine.abv, language)}
                     <small>
                       {wine.ml == null ? "—" : `${number(wine.ml, 0)} ml`}
                     </small>
                   </td>
                   <td className="numeric">
-                    {wine.currency || "—"} {number(wine.sourceCost)}
+                    {supplier.currency || "—"} {number(supplier.sourceCost)}
                     <small>
-                      {number(wine.discount, 1)}% {t("discount")}
+                      {formatPercentage(supplier.discount, language)} {t("discount")}
                     </small>
                   </td>
                   <td className="numeric">

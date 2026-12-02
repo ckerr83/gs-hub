@@ -10,6 +10,22 @@ const {newShipment,applyAction,completed,productLine}=await import('../data/mode
 const {validShipment}=await import('../data/validation.ts');
 const legacy=JSON.parse(readFileSync(new URL('../data/legacy-shipments.json',import.meta.url),'utf8'));
 const fixture=()=>legacyShipment(legacy.shipments[0]);
+test('saved working percentages shed import noise without rewriting historical versions', () => {
+ const shipment = fixture();
+ shipment.stage = 'proposed';
+ shipment.wines[0].abv = 0.145 * 100;
+ shipment.wines[0].discount = 0.07 * 100;
+ shipment.rules.valueRate = 4.999999999999999;
+ const snapshot = structuredClone(shipment.snapshots);
+ const saved = applyAction(shipment, shipment, 'save');
+ assert.equal(saved.wines[0].abv, 14.5);
+ assert.equal(saved.wines[0].discount, 7);
+ assert.equal(saved.rules.valueRate, 5);
+ assert.deepEqual(saved.snapshots, snapshot);
+ assert.equal(shipment.wines[0].abv, 0.145 * 100);
+ const revised = {...saved, wines: [{...saved.wines[0], abv: 14.55}, ...saved.wines.slice(1)]};
+ assert.equal(applyAction(saved, revised, 'save').wines[0].abv, 14.55);
+});
 test('original calculations match the audited decimal differences; frozen results remain exact',()=>{
  const expected=JSON.parse(readFileSync(new URL('../docs/decimal-comparison.json',import.meta.url),'utf8'));
  const differences=[];let checked=0;

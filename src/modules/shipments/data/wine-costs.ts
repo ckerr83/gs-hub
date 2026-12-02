@@ -3,6 +3,12 @@ import { calculate } from "../calculations/shipment-costing";
 import { D, sum } from "../calculations/decimal";
 
 export type WineShipmentCost = {
+  supplier: {
+    currency: string;
+    sourceCost: number | null;
+    discount: number | null;
+    netCost: number | null;
+  };
   shipmentId: string;
   shipmentName: string;
   versionId: string | null;
@@ -17,6 +23,7 @@ export type WineShipmentCost = {
   cost: number | null;
 };
 export type WineShipmentCosts = {
+  selectedShipmentId?: string;
   calculated: WineShipmentCost | null;
   actual: WineShipmentCost | null;
   history: WineShipmentCost[];
@@ -43,7 +50,24 @@ export function shipmentWineCosts(shipments: Shipment[]): Map<string, WineShipme
       });
       const total = valid ? sum(wines.map(wine => D(lines.get(wine.id)!.cost))).money() : null;
       const actual = snapshot && snapshot.kind !== "Forecast";
+      // Preserve unknown purchase inputs even when other shipment totals are valid.
+      // Aggregate gross and net values before deriving the effective discount.
+      const knownPrice = bottles > 0 && wines.every(w => Number.isSafeInteger(w.qty) && w.qty > 0 &&
+        w.caseSize != null && Number.isSafeInteger(w.caseSize) && w.caseSize > 0 &&
+        w.casePrice != null && Number.isFinite(w.casePrice) && w.casePrice >= 0);
+      const knownDiscount = wines.every(w => w.discount != null && Number.isFinite(w.discount) && w.discount >= 0 && w.discount <= 100);
+      const gross = knownPrice ? wines.map(w => D(w.casePrice!).div(D(w.caseSize!)).mul(D(w.qty))) : null;
+      const grossTotal = gross ? sum(gross) : null;
+      const netTotal = gross && knownDiscount ? sum(gross.map((value, i) => value.mul(D(1).sub(D(wines[i].discount!).div(D(100)))))) : null;
+      const sameDiscount = knownDiscount && wines.every(w => w.discount === wines[0].discount);
       const entry: WineShipmentCost = {
+        supplier: {
+          currency: data.currency,
+          sourceCost: grossTotal ? grossTotal.div(D(bottles)).number() : null,
+          discount: sameDiscount ? wines[0].discount : grossTotal && netTotal && grossTotal.cmp(D(0)) > 0
+            ? D(1).sub(netTotal.div(grossTotal)).mul(D(100)).number() : null,
+          netCost: netTotal ? netTotal.div(D(bottles)).number() : null,
+        },
         shipmentId: shipment.id, shipmentName: shipment.name,
         versionId: snapshot?.id ?? null, versionName: snapshot?.name ?? "",
         date: snapshot?.created || shipment.updatedAt,

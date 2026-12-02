@@ -101,6 +101,7 @@ export type CostLine = {
     importVat: number;
 };
 export type Calculation = {
+    purchaseLines?: { id: string; goods: number }[];
     errors: string[];
     lines: CostLine[];
     allocations: {

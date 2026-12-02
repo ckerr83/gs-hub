@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { cleanPercentage } from '@/lib/percentage.mjs';
 import { useShipmentI18n } from '../i18n';
 export function Dialog({ title, children, onClose }: {
     title: string;
@@ -17,3 +18,11 @@ export function Field({ label, value, onChange, type = 'text', required = false,
     step?: string;
 }) { return <label className="sh-field"><span>{label}</span><input name={name} type={type} value={value ?? ''} required={required} min={min} step={step} onChange={e => onChange(e.target.value)}/></label>; }
 export const numeric = (value: string) => value.trim() === '' ? null : Number(value);
+
+export function PercentageField({ label, name, value }: { label: string; name: string; value: number | null }) {
+    return <label className="sh-field"><span>{label}</span><input name={name} type="number" min={0} step="any" defaultValue={cleanPercentage(value) ?? ''}/></label>;
+}
+
+export function readPercentage(data: FormData, name: string) {
+    return cleanPercentage(numeric(String(data.get(name) ?? '')));
+}

@@ -1,4 +1,5 @@
 import type { CostReference, Wine } from "../types.ts";
+import { cleanPercentage } from "../../../lib/percentage.mjs";
 // Keep nullable database fields nullable. Historical payloads are never form inputs.
 export type WineRow = {
   id: string;
@@ -46,12 +47,12 @@ export function fromRow(row: WineRow): Wine {
     wineType: row.wine_type,
     country: row.country,
     sku: row.sku,
-    abv: row.abv,
+    abv: cleanPercentage(row.abv),
     ml: row.bottle_ml,
     caseSize: row.bottles_per_case,
     sourceCost: row.source_cost,
     currency: row.source_currency,
-    discount: row.supplier_discount,
+    discount: cleanPercentage(row.supplier_discount),
     registeredPrice: row.registered_price,
     registeredPriceSource: row.registered_price_source ?? undefined,
     sellingPrice: row.sales_price,
@@ -85,12 +86,12 @@ export function editableRow(wine: Wine) {
     wine_type: wine.wineType,
     country: wine.country,
     sku: wine.sku,
-    abv: wine.abv,
+    abv: cleanPercentage(wine.abv),
     bottle_ml: wine.ml,
     bottles_per_case: wine.caseSize ?? null,
     source_cost: wine.sourceCost,
     source_currency: wine.currency,
-    supplier_discount: wine.discount,
+    supplier_discount: cleanPercentage(wine.discount),
     registered_price: wine.registeredPrice,
     registered_price_source: wine.registeredPriceSource ?? null,
     sales_price: wine.sellingPrice,

@@ -1,5 +1,6 @@
 import type { Calculation, ShipmentData } from "../types.ts";
 import { D, allocate, sum } from "./decimal";
+import { knownCosts } from "./known-costs";
 const valid = (x: unknown): x is number => typeof x === "number" && Number.isFinite(x) && x >= 0;
 const positive = (x: unknown): x is number => valid(x) && x > 0;
 export function calculate(s: ShipmentData): Calculation {
@@ -32,7 +33,7 @@ export function calculate(s: ShipmentData): Calculation {
     }
     const base: Calculation = { errors: [...new Set(errors)], lines: [], allocations: [], quantity: s.wines.reduce((a, w) => a + w.qty, 0), goods: null, tax: null, expenses: null, importVat: null, serviceVat: null, vat: null, total: null, cash: null, source: null, estimated: s.expenses.filter(e => e.status === 'estimate').length };
     if (errors.length)
-        return base;
+        return { ...base, ...knownCosts(s) };
     try {
         const net = s.wines.map(w => D(w.qty).div(D(w.caseSize!)).mul(D(w.casePrice!)).mul(D(1).sub(D(w.discount!).div(D(100)))));
         const goods = allocate(sum(net).mul(D(s.fx!)), net);
